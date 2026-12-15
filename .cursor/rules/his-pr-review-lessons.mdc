@@ -86,3 +86,26 @@ Source: PR #50 review fixes on `feat/platform-admin-hospitals`.
 ### AJV messages — don't break existing message-content assertions
 
 - Before rewriting an `errorMessage` to be more human-friendly, grep for existing tests asserting on the *old* message content (e.g. `toMatch(/uuid|format/)`). A `format: uuid` field's custom message should still signal "UUID" if a test already keys off that word — `"X must be a valid UUID"` satisfies both the human-readability bar and the existing test.
+
+---
+
+## Functions, literals, and constants (all new code)
+
+### Arrow functions (frontend + backend)
+
+- **All new functions** MUST be arrow functions: `const myFn = (...) => { ... }`.
+- Do **not** add new `function` declarations (handlers, helpers, hooks, services). Existing `function` declarations are legacy — do not extend that pattern in the same file without a deliberate refactor.
+
+### Single source of truth — no ad-hoc string comparisons
+
+- Do **not** introduce or spread **raw string literals** for domain comparisons (status, role, mode, error `code`, API paths, payer/billing flags, etc.) when a constant already exists or should exist.
+- **Fix Required** on review when the same literal appears in multiple files or is compared inline (`if (x === 'draft')`) while `<module>.constants.ts` (or shared error catalog) should own it.
+- Before adding a new literal, **grep the repo** (not just the open file). Prefer `as const` objects + `(typeof X)[keyof typeof X]` types in the same constants file as the value.
+- Error codes: prefer centralized catalogs (e.g. module error objects in constants or `shared/http-errors`) — not one-off strings in handlers.
+
+### Module-wise constants (where to put them)
+
+- Backend: primary `<module>.constants.ts` under `src/modules/<name>/` (reference: `mch`, `rcm.constants.ts`).
+- **Submodule** with its own routes/API surface (e.g. `rcm/preAuth/`): submodule file `<concern>.constants.ts` (e.g. `preAuth.constants.ts` with `PRE_AUTH_ROUTES`) **or** shared bases on the **parent** module constants (e.g. `RCM_API_BASE` in `rcm.constants.ts`, routes in `preAuth.constants.ts`).
+- Do **not** repeat full API base paths on every line in `*.routes.ts` — build from `*_API_BASE` / `*_ROUTES` (see Route registration above).
+- Frontend: module-level constants in `src/modules/<name>/<name>.constants.ts` or next to the feature service — not scattered magic strings in components when used in more than one place.

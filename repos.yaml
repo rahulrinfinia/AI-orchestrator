@@ -15,3 +15,30 @@ projects:
     layout:
       frontend: .
       backend: backend/
+
+  # Mitra AI Scribe — extension + scribe API (separate from his-global-south)
+  - name: mitra-ai-scribe
+    repo: https://github.com/apeiro-care/mitra-ai-scribe.git
+    branch: main
+    type: product-monorepo
+    product: mitra-ai-scribe
+    layout:
+      extension: extension/
+      backend: backend/
+
+  # Legacy scaffolds — superseded by mitra-ai-scribe monorepo (remove when remotes wired)
+  - name: flowmd-scribe
+    repo: TBD_SET_GITHUB_REMOTE
+    branch: main
+    type: browser-extension
+    product: flowmd-scribe
+    layout:
+      root: .
+
+  - name: flowmd-scribe-api
+    repo: TBD_SET_GITHUB_REMOTE_API
+    branch: main
+    type: api-service
+    product: flowmd-scribe
+    layout:
+      backend: backend/

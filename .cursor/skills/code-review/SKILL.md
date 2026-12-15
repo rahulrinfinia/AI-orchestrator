@@ -47,7 +47,7 @@ Read entire files under `projects/<name>/`, not diff only.
 | **Security** | Auth on routes; org/patient scope; parameterized SQL; no PHI in logs |
 | **Performance** | N+1 queries; missing indexes; large payloads |
 | **Reliability** | Error `{ code, message }`; no silent catch on user actions |
-| **Conventions** | Module layout; file size limits; API snake_case / app camelCase |
+| **Conventions** | Module layout; file size limits; API snake_case / app camelCase; **new code = arrow functions**; **no ad-hoc string literals** (SSOT in module constants); constants file placement (module vs submodule vs parent) |
 | **API design** | Zod + Fastify schemas; Swagger; backward compatible |
 | **Data** | Migrations + COMMENT ON; transactions for multi-table writes |
 | **Testing** | Tests for new logic; happy + error paths |
@@ -86,6 +86,9 @@ Post inline comments on BLOCKER/CRITICAL lines.
 - Migrations include `COMMENT ON`
 - New routes registered in module plugin
 - React Query in `features/*/api.ts`, not raw fetch in components
+- **New functions:** arrow only (`const fn = () => {}`) — frontend and backend (hub: `his-pr-review-lessons.mdc`)
+- **Literals:** grep duplicated strings; status/role/error/path comparisons must use module (or parent) constants — CRITICAL if same literal in multiple files
+- **Constants:** `<module>.constants.ts` at module root; submodule `*.constants.ts` for feature routes; shared bases on parent (e.g. `RCM_API_BASE`); routes built from `*_API_BASE` / `*_ROUTES`
 
 ## Notes
 

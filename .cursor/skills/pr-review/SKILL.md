@@ -44,10 +44,28 @@ Grep changed files in `projects/<name>/`:
 - `snake_case` on frontend API reads
 - Missing auth on new routes
 - Missing tests from slice plan
-- Constants inside `.tsx` files
+- Constants inside `.tsx` files (domain literals belong in module constants / services)
 - Functions > 50 lines in new code
 
-Add violations as **Fix Required**.
+**Functions (Fix Required on new violations)**
+
+- New **`function` declarations** — must be **`const fn = (...) => {}`** on frontend and backend (see hub rule `his-pr-review-lessons.mdc`).
+
+**Single source of truth — string literals (Fix Required when applicable)**
+
+- New or duplicated **raw string comparisons** for status, roles, modes, error codes, API paths, billing/payer flags, etc.
+- Grep the **whole repo** for the same literal; if it appears twice or matches an existing constant name, use or extend `<module>.constants.ts` (or shared error catalog) — do not inline.
+- Flag handlers that compare `=== 'some_string'` when a `as const` object already exists in that module.
+
+**Module constants placement**
+
+- One primary `<module>.constants.ts` per backend module under `src/modules/<name>/`.
+- Submodules (e.g. `rcm/preAuth/`): `<concern>.constants.ts` for route paths / feature literals; **parent** constants for shared base (e.g. `RCM_API_BASE` + `PRE_AUTH_ROUTES`).
+- `*.routes.ts`: paths from constants, not repeated `/api/...` on every route line.
+
+Add violations as **Fix Required** (or **WARNING** for follow-up if out of PR scope but author should know).
+
+Also apply full **HIS PR review lessons**: `.cursor/rules/his-pr-review-lessons.mdc`.
 
 ### 5. Write plan
 
