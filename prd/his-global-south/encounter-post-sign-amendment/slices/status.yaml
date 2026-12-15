@@ -1,0 +1,63 @@
+# Slice status — update after each slice merges
+# status: pending | planned | in_progress | in_review | merged | blocked
+
+project: his-global-south
+feature: encounter-post-sign-amendment
+updated: 2026-09-25T23:22:00+05:30
+
+slices:
+  CA-0:
+    title: Post-sign integrity hardening
+    status: in_review
+    spec: specs/features/his-global-south/encounter-post-sign-amendment-slice-CA-0-1.md
+    branch: feat/encounter-post-sign-amendment-ca-0-1
+    pr: "https://github.com/apeiro-care/his-global-south/pull/80"
+  CA-1:
+    title: Tracer — versions + amend draft/attest API
+    status: in_review
+    blocked_by: [CA-0]
+    spec: specs/features/his-global-south/encounter-post-sign-amendment-slice-CA-0-1.md
+    branch: feat/encounter-post-sign-amendment-ca-0-1
+    pr: "https://github.com/apeiro-care/his-global-south/pull/80"
+  CA-2:
+    title: Consultation UI amend + history
+    status: in_review
+    blocked_by: [CA-1]
+    spec: specs/features/his-global-south/encounter-post-sign-amendment-slice-CA-2.md
+    branch: feat/encounter-post-sign-amendment-ca-2
+    pr: "https://github.com/apeiro-care/his-global-south/pull/81"
+  CA-3:
+    title: Diagnosis and observation amendments
+    status: in_review
+    blocked_by: [CA-1]
+    spec: ""
+    branch: feat/encounter-post-sign-amendment-ca-3-7
+    pr: "https://github.com/apeiro-care/his-global-south/pull/82"
+  CA-4:
+    title: Order and Rx corrections under amend
+    status: in_review
+    blocked_by: [CA-2]
+    spec: ""
+    branch: feat/encounter-post-sign-amendment-ca-3-7
+    pr: "https://github.com/apeiro-care/his-global-south/pull/82"
+  CA-5:
+    title: RCM encounter.amended + review flags
+    status: in_review
+    blocked_by: [CA-3, CA-4]
+    spec: ""
+    branch: feat/encounter-post-sign-amendment-ca-3-7
+    pr: "https://github.com/apeiro-care/his-global-south/pull/82"
+  CA-6:
+    title: RBAC org policy Activity PDF
+    status: in_review
+    blocked_by: [CA-2]
+    spec: ""
+    branch: feat/encounter-post-sign-amendment-ca-3-7
+    pr: "https://github.com/apeiro-care/his-global-south/pull/82"
+  CA-7:
+    title: Regression and contract tests
+    status: in_review
+    blocked_by: [CA-5, CA-6]
+    spec: ""
+    branch: feat/encounter-post-sign-amendment-ca-3-7
+    pr: "https://github.com/apeiro-care/his-global-south/pull/82"
