@@ -1,0 +1,31 @@
+feature: extension-performance
+project: mitra-ai-scribe
+updated: '2026-09-28'
+status: planned
+
+slices:
+  EP-1:
+    title: Recording runtime (visualizer + orb)
+    status: done
+    spec: slices/slice-ep-1.md
+    branch: feat/extension-performance
+    pr: ''
+  EP-2:
+    title: Cold start (lazy + fonts + Vite chunks)
+    status: planned
+    spec: slices/slice-ep-2.md
+    branch: feat/extension-performance
+    pr: ''
+  EP-3:
+    title: Lean poll API + hook
+    status: planned
+    spec: slices/slice-ep-3.md
+    branch: feat/extension-performance
+    pr: ''
+  EP-4:
+    title: Review UI + bundle hygiene
+    status: planned
+    spec: slices/slice-ep-4.md
+    branch: feat/extension-performance
+    pr: ''
+    blocked_by: [EP-3]

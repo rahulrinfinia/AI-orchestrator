@@ -1,0 +1,20 @@
+feature: ehr-insert
+design_doc: projects/mitra-ai-scribe/docs/ehr-insert-solution.md
+slices:
+  E0:
+    plan: specs/features/mitra-ai-scribe/ehr-insert/ehr-insert-e0.md
+    status: implemented
+    sub_phases:
+      E0a: implemented
+      E0b: implemented
+      E0c: implemented
+  E1:
+    status: implemented
+  E2:
+    status: implemented
+  E3:
+    status: implemented
+  E4:
+    status: implemented
+  E5:
+    status: partial
