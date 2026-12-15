@@ -5,7 +5,7 @@
 **Target Branch:** `l3-Issues-fix-v2-backup`  
 **Location:** `/Users/rahulranjan/Desktop/Projects/AI-orchestrator/tracking/KENYA-SHA-TIER-GATED-REMEDIATION-TRACKER.md`  
 **Date:** November 16, 2026  
-**Status:** ✅ COMPLETED (All Phases Executed & 100% Validated)  
+**Status:** ✅ COMPLETED (Phases 1–4 on `l3-Issues-fix-v2-backup`) — **§5 amendment (Dec 2026)** updates matrix counts after S-001  
 
 ---
 
@@ -13,7 +13,7 @@
 
 This tracker governs the definitive remediation of the Kenya Social Health Authority (SHA) statutory master data architecture. It guarantees two fundamental architectural pillars:
 
-1. **Mandate 1 (100% Pure Excel Gazette Matrix):** Eliminate all 2,832 legacy demo benefits (pharmacy commercial dump, ad-hoc lab panels) inadvertently copied into canonical SHA plans. Ensure SHA contains **only** the statutory packages (`SHA-01` to `SHA-20`) and the 1,418 gazetted interventions derived directly from `Revised POMSF Benefits Tariffs Matrix 19.03.2026.xlsx`.
+1. **Mandate 1 (100% Pure Excel Gazette Matrix):** Eliminate all 2,832 legacy demo benefits (pharmacy commercial dump, ad-hoc lab panels) inadvertently copied into canonical SHA plans. Ensure SHA contains **only** the statutory packages (`SHA-01` to `SHA-20`) and gazetted interventions derived directly from `Revised POMSF Benefits Tariffs Matrix 19.03.2026.xlsx`. **After S-001 (Dec 2026):** canonical matrix file is **`ke-sha-matrix-clean.json` = 1,317 rows**; the **101** former `A&E Protocol` sheet lines live only in **`emergency-protocol-reference.json`** (not matrix `plan_benefits`). ~~1,418~~ = old extract that included protocol rows in the matrix.
 2. **Mandate 2 (Strict Facility-Tier Menu Accreditation):** Enforce accreditation-level isolation during menu enrollment into `items_master` and `item_prices`. A lower-tier facility (such as Level 4 Sub-County Hospital Flow Health) must **never** be assigned higher-tier specialist procedures (such as Level 5/6 Renal Transplant or Simple Nephrectomy).
 3. **Mandate 3 (Multi-Tenant SaaS Onboarding Safety):** Establish automated, tier-gated auto-provisioning for any new hospital tenant onboarded in the future without requiring manual seed script intervention.
 
@@ -64,4 +64,26 @@ This tracker governs the definitive remediation of the Kenya Social Health Autho
 - [x] **Task 4.3:** Run Vitest Remediation Test (`npx vitest run src/db/seeds-drizzle/__tests__/sha-master-matrix.remediation.test.ts`).
 - [x] **Task 4.4:** Run Backend TypeScript Build (`npm run build` in `backend/`).
 - [x] **Task 4.5:** Run Frontend Typecheck (`npx tsc -b`) and Lint (`npm run lint`).
+
+---
+
+## 5. Amendment — S-001 matrix split (Dec 2026)
+
+**Why:** A&E Protocol lines were never gazette statutory codes; they must not inflate the matrix or become fake `SHA-01-*-*` benefits. See [his-global-south-ae-protocol-seed-remediation.md](../specs/chores/his-global-south-ae-protocol-seed-remediation.md) and redo plan v7.
+
+| Artifact | Nov 2026 tracker (pre–S-001) | Current source of truth |
+|----------|------------------------------|-------------------------|
+| Matrix JSON rows | 1,418 (included `A&E Protocol` sheet) | **1,317** (`ke-sha-matrix-clean.json`, **0** `A&E Protocol` rows) |
+| Emergency protocols | (in matrix) | **~101** rows in `emergency-protocol-reference.json` only |
+| Phase 4.1 DB counts (SHIF 1,115 / POMSF 1,265 / ECCIF 179) | Snapshot on **purged** DB, Nov 2026 branch | **Stale after S-001** — re-audit after `db:setup` on target branch; demo/Jubilee rows may inflate `plan_benefits` totals |
+
+**Re-verify checklist (local dev, optional):**
+
+```bash
+# JSON (no DB)
+python3 -c "import json;d=json.load(open('backend/src/db/seeds-drizzle/data/ke-sha-matrix-clean.json'));print(len(d), sum(1 for x in d if x.get('sheetName')=='A&E Protocol'))"
+# expect: 1317 0
+```
+
+**S-015:** Tracker text aligned to **1317 + 101 reference** — not a regression vs 1,418.
 
