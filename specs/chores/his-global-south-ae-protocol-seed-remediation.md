@@ -7,7 +7,7 @@
 | **Prerequisite for** | [HIE emergency plan](../features/his-global-south/hie-emergency-protocol-billing-plan.md) — matrix must not fake `protocol_code` on `plan_benefits` |
 | **Aligns with** | Pure Gazette mandate ([KENYA-SHA-TIER-GATED-REMEDIATION-TRACKER](../../tracking/KENYA-SHA-TIER-GATED-REMEDIATION-TRACKER.md) Mandate 1) — removes **101 synthetic** rows, not gazette interventions |
 | **Authority (domain)** | DHA emergency protocols via `GET /claims/emergency/protocols`; interventions in terminology / create body |
-| **Status** | Draft (post principal architect audit) |
+| **Status** | **Done** (`ecae9ace` on `feat/dashboard-hie-registry-and-catalog` + follow-ups verified locally; staging/prod DB reset pending S-019) |
 
 ---
 
@@ -137,10 +137,10 @@ Path: `backend/src/db/seeds-drizzle/data/emergency-protocol-reference.json`
 
 | # | Decision | Options | Record choice |
 |---|----------|---------|---------------|
-| D1 | Protocols ∉ `plan_benefits` permanently | Required for DHA alignment | ☐ Owner OK |
-| D2 | Catalog from reference JSON | **(a)** catalog-only seed from reference **(b)** ED uses generic lab catalog only — document choice | ☐ |
-| D3 | Idempotent deactivate on seed run | **Recommended** — call same SQL predicate at start of `shaMasterMatrixSeed.run` for new envs / Mandate 3 | ☐ |
-| D4 | Prod SQL runbook owner | Eng vs ops | ☐ |
+| D1 | Protocols ∉ `plan_benefits` permanently | Required for DHA alignment | ☑ Owner OK (Option A chosen) |
+| D2 | Catalog from reference JSON | **(a)** catalog-only seed from reference **(b)** ED uses generic lab catalog only — document choice | ☑ (b) Reference JSON informational only (M6) |
+| D3 | Idempotent deactivate on seed run | **Mandatory (M1)** — call same SQL predicate at start of `shaMasterMatrixSeed.run` for new envs / Mandate 3 | ☑ Implemented (`sha-master-matrix-seed.ts`) |
+| D4 | Prod SQL runbook owner | Replaced by fresh DB / wipe policy (`db:setup` / drop DB + deploy seed) | ☑ Fresh DB policy (redo plan v7) |
 
 ---
 
@@ -241,26 +241,24 @@ Optional scope (multi-plan DBs):
 npx tsx src/db/seeds-drizzle/run.ts --module=sha-master-matrix-seed
 ```
 
-### 3c — Hard-delete ghost rows (S-003)
+### 3c — Ghost rows (S-003) — **fresh DB policy (dashboard branch)**
 
-After 3a (all synthetic rows `active = false`) and no billing refs:
+**Do not** use purge migrations or `db:purge:ae-protocol-ghost-benefits` (removed from repo).
 
 ```bash
-npm run db:purge:ae-protocol-ghost-benefits          # dry-run
-npm run db:purge:ae-protocol-ghost-benefits:apply    # deletes fee_schedule_lines + plan_benefits
+cd projects/his-global-south/backend
+npm run db:setup    # local
+# preview/prod: drop database / recycle volume → deploy (migrate + seed)
 ```
 
-Staging/prod: `node --env-file=.env.<env> ./node_modules/tsx/dist/cli.mjs scripts/purge-synthetic-ae-protocol-benefits.ts --apply`  
-SQL equivalent: `scripts/purge-synthetic-ae-protocol-benefits.sql`.
-
-Environment order: **local → staging → prod** (mirror tier-gated tracker Phase 2–3).
+S-001 seed prevents new 4-part benefits; legacy ghosts only exist on **old** databases.
 
 ### 3b — Dependent data & enrollment (staging-proven)
 
 | Check | Action if needed |
 |-------|------------------|
 | `fee_schedule_lines` / `plan_benefit_limits` / `plan_cost_sharing` for deactivated benefit ids | **`npm run db:repair:s004-inactive-protocol-tariffs:apply`** (S-004); seed also deactivates protocol tariffs at run start |
-| `items_master` enrolled from protocol benefits (tier-gated auto-enroll) | Audit menus for orphan `LAB-EMERG-*`; re-enroll only from valid interventions |
+| `items_master` enrolled from protocol benefits (tier-gated auto-enroll) | **Fresh DB** — no `LAB-EMERG-*` leftovers; S-005 repair script **not** used on dashboard branch |
 | `claim_lines` / drafts referencing deactivated `plan_benefit_id` | Expect inactive benefit in UI; no code change unless product requires |
 | `sha-documents-requirements.json` / doc map keys `SHA-01-*-NN` | Grep repo; remove or remap if present |
 | Legacy `AE-PROTO-*` `service_code` in DB | Extend deactivate pattern if found |
@@ -345,12 +343,12 @@ Run on **local dev DB** (or staging) after each PR; treat failures as **merge bl
 
 | # | Condition | Status |
 |---|-----------|--------|
-| C1 | Owner: protocols ∉ `plan_benefits` permanently | ☐ |
-| C2 | Phase 0 D2 catalog-only decision recorded | ☐ |
-| C3 | Phase 3b runbook executed on staging | ☐ |
-| C4 | Phase 4 V6 adjudication gate passed | ☐ |
-| C5 | Tracker/changelog: Mandate 1 −101 synthetic benefits note | ☐ |
-| C6 | D3 idempotent deactivate in seed (recommended) | ☐ |
+| C1 | Owner: protocols ∉ `plan_benefits` permanently | ☑ Verified (`ecae9ace` — `0` protocol rows in matrix JSON & DB) |
+| C2 | Phase 0 D2 catalog-only decision recorded | ☑ Option (b) — reference JSON only until HIE Slice 4 |
+| C3 | Phase 3b runbook executed on staging | ☐ Pending staging/prod deploy + DB reset (tracked in S-019) |
+| C4 | Phase 4 V6 adjudication gate passed | ☑ `npm run test:sha-adjudication` **40/40** passed |
+| C5 | Tracker/changelog: Mandate 1 −101 synthetic benefits note | ☑ Tracker §5 amended |
+| C6 | D3 idempotent deactivate in seed (mandatory M1) | ☑ Implemented in `sha-master-matrix-seed.ts` |
 
 ---
 
@@ -406,12 +404,12 @@ Run on **local dev DB** (or staging) after each PR; treat failures as **merge bl
 
 | # | Condition | Was | Now |
 |---|-----------|-----|-----|
-| C6 | Idempotent deactivate in seed | Recommended | **Mandatory (M1)** |
-| C7 | Tracker Mandate 1 count **1317** + revised plan totals | — | **Mandatory (M2, N3)** |
-| C8 | Postgate covers SHIF/POMSF/ECCIF deltas | — | **Mandatory (M3, M4)** |
-| C9 | Seed regression test or fixture gate | — | **Mandatory (M7)** |
+| C6 | Idempotent deactivate in seed | Recommended | ☑ **Done (M1)** (`sha-master-matrix-seed.ts`) |
+| C7 | Tracker Mandate 1 count **1317** (later **1315** after S-007) + revised plan totals | — | ☑ **Done (M2, S-015)** |
+| C8 | Postgate covers SHIF/POMSF/ECCIF deltas | — | ☑ **Verified locally** (`test:sha-api` **5/5**, DB `active_4part = 0`; S-003 fresh DB policy) |
+| C9 | Seed regression test or fixture gate | — | ☑ **Done (M7)** (`sha-matrix-s001-artifacts.test.ts` **7/7**) |
 
-**Senior sign-off for implement:** ☐ (pending M1–M8 + Phase 0 D1–D4)
+**Senior sign-off / implementation record:** ☑ Local implementation landed (`ecae9ace` + S-007/S-011/S-012/S-013/S-014/S-016); staging/prod alignment tracked in S-019.
 
 ---
 
@@ -419,12 +417,12 @@ Run on **local dev DB** (or staging) after each PR; treat failures as **merge bl
 
 | Gate | |
 |------|---|
-| Phase 0 decisions (D1–D4) complete | ☐ |
-| Principal conditions C1–C6 | ☐ |
-| Staging Phase 3 + 4 verified | ☐ |
-| **Approved for implement** | ☐ |
+| Phase 0 decisions (D1–D4) complete | ☑ |
+| Principal conditions C1–C2, C4–C6 (C3 staging pending S-019) | ☑ |
+| Local dev Phase 3 + 4 verified (`40/40` adjudication, `5/5` API, `7/7` vitest) | ☑ |
+| **Implemented (`ecae9ace` + follow-ups)** | ☑ |
 
-**Approver:** _______________ **Date:** _______________
+**Branch / Commit:** `feat/dashboard-hie-registry-and-catalog` @ `ecae9ace` **Date:** `2026-12-07`
 
 ---
 
@@ -436,3 +434,4 @@ Run on **local dev DB** (or staging) after each PR; treat failures as **merge bl
 | 2026-12-04 | Post audit: solution summary, Phase 0/3b/4, data rule, DHA alignment, Option A chosen, idempotent seed hook, PR split, approval conditions |
 | 2026-12-04 | Principal test battery + `verify-ae-protocol-seed-baseline.ts`; V3 = 12 distinct SHA-01-NNN; dev baselines + 40/40 adjudication pre-fix |
 | 2026-12-04 | Senior SA pass-2 audit: verdict approve w/ M1–M8, C6→mandatory, C7–C9 |
+| 2026-12-07 | **Done (S-018 sync):** Status updated Draft → Done for commit `ecae9ace` + follow-ups (S-007 `1317→1315`, S-011/S-012 guards, S-013 docs, S-014 normalized `Inpatient`, S-016 `test:sha-api` `5/5`); Phase 0 & C1–C9 checkboxes closed locally (staging DB reset pending S-019) |
