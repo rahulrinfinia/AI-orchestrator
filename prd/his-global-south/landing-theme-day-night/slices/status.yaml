@@ -1,0 +1,12 @@
+feature: landing-theme-day-night
+project: his-global-south
+prd_approved: false
+technical_design_approved: false
+slices_approved: false
+
+slices:
+  LT-1:
+    file: slice-1.md
+    status: in_progress
+    pr: null
+    branch: fix/landing-theme-day-night
