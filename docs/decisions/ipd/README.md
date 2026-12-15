@@ -4,7 +4,7 @@ One subfolder per product:
 
 ```text
 docs/decisions/
-├── ipd/           ← IPD decisions (0001–0004)
+├── ipd/           ← IPD decisions (0001–0005)
 └── flowmd/        ← add when FlowMD registered
 ```
 
