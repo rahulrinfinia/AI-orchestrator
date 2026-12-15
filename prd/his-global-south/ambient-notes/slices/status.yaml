@@ -1,0 +1,75 @@
+feature: ambient-notes
+updated: '2026-09-20'
+slices:
+  S0:
+    title: Live Verification Probes
+    status: completed
+    tag: DEMO
+  S1:
+    title: Database Migration & Drizzle Schemas
+    status: completed
+    tag: DEMO
+  S2:
+    title: Storage Driver & Audio Directory Safety
+    status: completed
+    tag: DEMO
+  S3:
+    title: Contract Definitions, Schemas & Prompts
+    status: completed
+    tag: DEMO
+  S4:
+    title: STT Wrapper, LLM Diarization & Scribe Services
+    status: completed
+    tag: DEMO
+  S5:
+    title: Pipeline Orchestrator, Controller & Routes
+    status: completed
+    tag: DEMO
+  S6:
+    title: Fastify Route Registration & Backend Guard Tests
+    status: completed
+    tag: DEMO
+  S7:
+    title: Legacy AI Controller Gating
+    status: completed
+    tag: DEMO
+  S8:
+    title: Frontend API Client & Audio Recorder Hook
+    status: completed
+    tag: DEMO
+  S9:
+    title: Frontend Workflow State Machine Hook
+    status: completed
+    tag: DEMO
+  S10:
+    title: Recording & Consent UI Components
+    status: completed
+    tag: DEMO
+  S11:
+    title: Review Panel UI (with Drawer, Warnings & Retries)
+    status: completed
+    tag: DEMO
+  S12:
+    title: Snapshot Guard Tests for buildEffectiveSoap
+    status: completed
+    tag: DEMO
+  S13:
+    title: Single Append Merge Rule in buildEffectiveSoap
+    status: completed
+    tag: DEMO
+  S14:
+    title: Wire Ambient Button in PatientHeader.tsx
+    status: completed
+    tag: DEMO
+  S15:
+    title: Embed Review Panel in consultationWorkspace/index.tsx
+    status: completed
+    tag: DEMO
+  S16:
+    title: Legal Note Linkage in encounters.service.ts
+    status: completed
+    tag: DEMO
+  S17:
+    title: End-to-End Verification & Default Flag Flip
+    status: completed
+    tag: DEMO
