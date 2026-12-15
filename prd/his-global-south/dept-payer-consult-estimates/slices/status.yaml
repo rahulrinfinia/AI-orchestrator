@@ -1,0 +1,47 @@
+feature: dept-payer-consult-estimates
+project: his-global-south
+updated: '2026-09-22'
+status: implemented
+
+slices:
+  CE-1:
+    title: Unified consult estimate API (plan + dept + visit type)
+    status: implemented
+    spec: slices/slice-1.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+  CE-2:
+    title: Resolver alignment + PMF fallback fix
+    status: implemented
+    spec: slices/slice-2.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+    blocked_by: [CE-1]
+  CE-3:
+    title: New Registration dynamic preview
+    status: implemented
+    spec: slices/slice-3.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+    blocked_by: [CE-1, CE-2]
+  CE-4:
+    title: Check-in dynamic preview + co-pay
+    status: implemented
+    spec: slices/slice-4.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+    blocked_by: [CE-1, CE-2, CE-5]
+  CE-5:
+    title: Patient-scoped estimate + receipt parity tests
+    status: implemented
+    spec: slices/slice-5.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+    blocked_by: [CE-1, CE-2]
+  CE-6:
+    title: Defaults, warnings, docs & regression
+    status: implemented
+    spec: slices/slice-6.md
+    branch: feat/consult-estimate-ce-1
+    pr: ''
+    blocked_by: [CE-3, CE-4, CE-5]
