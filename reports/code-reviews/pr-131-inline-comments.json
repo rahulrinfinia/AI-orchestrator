@@ -1,0 +1,61 @@
+{
+  "commit_id": "9ef5565857160d100d2d397ac01202fcf6868c5c",
+  "event": "COMMENT",
+  "body": "Inline pass (hub checklist / PR #120 bar). Full report: `reports/code-reviews/pr-131-his-global-south-review.md` in AI-orchestrator.",
+  "comments": [
+    {
+      "path": "backend/src/modules/hieIntegration/hie.client.ts",
+      "line": 135,
+      "side": "RIGHT",
+      "body": "**BLOCKER (security / PR #47 bar)** — Outbound HIE request/response bodies are logged via `console.log` (incl. up to 4k response chars). Payloads carry national IDs, demographics, OTP-related data. Remove these blocks; use redacted `logger.debug` behind an env flag only. Do not merge with raw PHI on stdout."
+    },
+    {
+      "path": "backend/src/modules/rcm/preAuth/preAuth.service.ts",
+      "line": 88,
+      "side": "RIGHT",
+      "body": "**CRITICAL (correctness)** — Rejects when `adapter.id === DEFAULT_OFFLINE` and `submitVisitId` is set, without checking Kenya SHA payer. Private/offline insurers resolve to the default adapter → every visit-linked private pre-auth returns **422**. Gate with SHA payer detection (e.g. `isKenyaShaPayerName(body.payer)`) before this branch."
+    },
+    {
+      "path": "backend/src/modules/frontdesk/patients/patientsRegistration.schema.ts",
+      "line": 169,
+      "side": "RIGHT",
+      "body": "**CRITICAL (Fastify serialization)** — `active_visit_id` / `hie_visit_auth_status` are required-shape strings, but `emergencyRegistration.orchestrator.ts` may leave them undefined when best-effort check-in or visit-auth stub fails. Use `type: ['string', 'null']` (and keep them in `properties`) so life-first emergency responses pass AJV."
+    },
+    {
+      "path": "backend/src/modules/orchestration/emergencyRegistration.orchestrator.ts",
+      "line": 88,
+      "side": "RIGHT",
+      "body": "**CRITICAL (pairs with schema ~L169)** — Check-in failure is swallowed here (`logger.warn`) and `active_visit_id` may stay undefined on the response object (L94–97). That is intentional life-first behavior; response schema must allow null/absent fields or integration tests + clients will flake."
+    },
+    {
+      "path": "backend/src/db/migrations/056_visits_emergency_arrival.sql",
+      "line": 2,
+      "side": "RIGHT",
+      "body": "**BLOCKER (migrations vs `preview`)** — On `preview`, **056** is `056_seed_hie_department_mappings.sql`; this branch replaces 056 with emergency arrival SQL and drops the seed file. Any env that already applied preview’s 056 will have `_migrations` / schema drift after merge. Need forward-only `065+` on current preview tail (or explicit never-shipped + DBA playbook). Also **063/064** collide with other branches (e.g. staff_invites / notification_deliveries)."
+    },
+    {
+      "path": "backend/src/modules/rcm/rcm.schema.ts",
+      "line": 356,
+      "side": "RIGHT",
+      "body": "**WARNING (wire format Rule 5.6)** — Bulk refresh response uses camelCase (`polledCount`, `approvedCount`, …). API wire should be `snake_case`; same file uses `paNumber` ~L303/328. Standardize schema + service return shapes to avoid FE `pa.paNumber ?? pa['pa_number']` fallbacks."
+    },
+    {
+      "path": "backend/src/modules/hieIntegration/preauths/adapters/kenyaShaPreAuthStatusPoll.adapter.ts",
+      "line": 83,
+      "side": "RIGHT",
+      "body": "**WARNING (reliability)** — `queryPreauthStatusFromDha` in `pollOne()` has no try/catch; DHA timeout/502 bubbles to **500** on `POST .../refresh-payer-status`. Mirror `pollBulk()` graceful handling (pending outcome / operational error) so billing staff get a clear status instead of a hard 500."
+    },
+    {
+      "path": "backend/src/modules/clinical/visitPlan/visitPlan.routes.ts",
+      "line": 67,
+      "side": "RIGHT",
+      "body": "**WARNING (PR #47 / response schemas)** — Procedures routes in this file were upgraded with `response:` blocks in this PR; followup/referrals/admissions routes on L67+ still have **no** `schema.response`. Not a regression on procedures, but same module should be brought to parity in this PR or a tracked fast-follow."
+    },
+    {
+      "path": "backend/src/middleware/auth.middleware.ts",
+      "line": 13,
+      "side": "RIGHT",
+      "body": "**WARNING (new code style)** — `sessionCookieFlags` added as `export function`. Hub rule: new exports use arrow syntax (`export const sessionCookieFlags = (...) => { ... }`)."
+    }
+  ]
+}
