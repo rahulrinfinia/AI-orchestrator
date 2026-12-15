@@ -1,0 +1,71 @@
+# Slice status — update after each slice merges
+# status: planned | planned | in_progress | in_review | merged | blocked
+
+project: his-global-south
+feature: opd-payment-mode
+updated: 2026-10-15
+
+slices:
+  "1":
+    title: "OPM-1 Org payment mode setting"
+    status: in_review
+    commit: d2b77f6c
+    spec: slices/slice-1.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+  "2":
+    title: "OPM-2 Shared payment position"
+    status: in_review
+    commit: 93461860
+    spec: slices/slice-2.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["1"]
+  "3":
+    title: "OPM-3 Payment position everywhere + receipt lock only by cashier"
+    status: in_review
+    commit: ee3fe61f
+    spec: slices/slice-3.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["2"]
+  "4":
+    title: "OPM-4 Check-in bill (same for both modes)"
+    status: in_review
+    commit: c97d2fc4
+    spec: slices/slice-4.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["1"]
+  "5":
+    title: "OPM-5 Doctor sign reuses consultation line"
+    status: in_review
+    commit: b20ae39a
+    spec: slices/slice-5.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["3", "4"]
+  "6":
+    title: "OPM-6 Render at the delivering event"
+    status: in_review
+    commit: 51090d90
+    spec: slices/slice-6.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["3"]
+  "7":
+    title: "OPM-7 Backend prepaid hold"
+    status: in_review
+    commit: 9356e038
+    spec: slices/slice-7.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["2", "3"]
+  "8":
+    title: "OPM-8 End-to-end verification and CI parity"
+    status: in_review
+    commit: 6cbabaa8
+    spec: slices/slice-8.md
+    branch: l3-Issues-fix-v2
+    pr: ""
+    blocked_by: ["1", "2", "3", "4", "5", "6", "7"]
