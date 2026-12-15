@@ -83,7 +83,7 @@ If any SMTP var missing → provider treats email as **not configured** (same as
 | Single entry | Domain modules call `publishNotification` only |
 | No public mail API | No routes under `/api/.../send-email` |
 | Kafka later | `transport/inProcess.transport.ts` first; `kafka.transport.ts` interface-ready |
-| Clinical event bus | Do not route mail through `orchestration/event-bus` |
+| Clinical event bus | No mail **listeners** on `orchestration/event-bus`; all outbound mail via `publishNotification` / `publishAppointmentConfirmed` |
 | UC scope | Only UC-1–UC-4; push = stub |
 
 ---

@@ -1,0 +1,26 @@
+feature: per-hospital-ambient-notes-flag
+project: his-global-south
+updated: '2026-09-25'
+status: done
+
+slices:
+  AN-1:
+    title: DB + /me + API guard + 403 test
+    status: done
+    spec: slices/slice-1.md
+    branch: feat/per-hospital-ambient-notes-flag
+    pr: ''
+  AN-2:
+    title: Platform admin checkbox (create/edit)
+    status: done
+    spec: slices/slice-2.md
+    branch: feat/per-hospital-ambient-notes-flag
+    pr: ''
+    blocked_by: [AN-1]
+  AN-3:
+    title: Consultation UI gate + hook enabled
+    status: done
+    spec: slices/slice-3.md
+    branch: feat/per-hospital-ambient-notes-flag
+    pr: ''
+    blocked_by: [AN-1]
